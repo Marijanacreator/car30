@@ -1,0 +1,2 @@
+import {property} from '../config/property';
+export function GET(){const urls=property.siteUrl?['sr/','en/','sr/privacy/','en/privacy/','sr/legal/','en/legal/'].map(p=>`<url><loc>${property.siteUrl}/${p}</loc></url>`).join(''):'';return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,{headers:{'Content-Type':'application/xml'}});}

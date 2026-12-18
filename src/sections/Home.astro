@@ -1,0 +1,53 @@
+---
+import { translations, type Locale } from '../i18n/translations';
+import {property} from '../config/property';
+import {photos} from '../config/photos';
+import {editorial} from '../i18n/editorial';
+import {propertyDetails} from '../i18n/property-details';
+import sizes from '../config/photo-sizes.json';
+import Motion from '../components/Motion.astro';
+import HeadingLines from '../components/HeadingLines.astro';
+import Icon from '../components/Icon.astro';
+import ReservationInquiry from '../components/ReservationInquiry.astro';
+const {locale}=Astro.props as {locale:Locale};const t=translations[locale];
+const gallery=photos;
+const details=propertyDetails[locale];
+const e=editorial[locale];
+---
+<main id="main">
+ <section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy"><h1 id="hero-title"><span>{locale==='sr'?'Vaš kutak mira':'A quiet place of your own'}</span>{' '}<em>{locale==='sr'?'na Kopaoniku':'in Kopaonik'}</em></h1><p class="hero-intro">{locale==='sr'?'Privatni studio ČAR 30 u kompleksu Kraljevi Čardaci.':'ČAR 30, a private studio at Kraljevi Čardaci.'}</p><a href="#apartment" class="hero-explore">{t.explore}</a></div>
+  <figure class="hero-photo"><img src="/images/hero.webp" srcset="/images/responsive/hero-480.webp 480w, /images/responsive/hero-900.webp 900w, /images/hero.webp 1084w" sizes="100vw" alt={t.apartmentAlt} fetchpriority="high" width={sizes.hero.width} height={sizes.hero.height}/></figure>
+ </section>
+ <div class="stay-overview" aria-label={locale==='sr'?'Ukratko o apartmanu':'Apartment at a glance'}><div class="stay-feature"><Icon name="guests"/><span>{locale==='sr'?'Do tri gosta':'Up to three guests'}</span></div><div class="stay-feature"><Icon name="kitchen"/><span>{locale==='sr'?'Opremljena kuhinja':'Equipped kitchen'}</span></div><div class="stay-feature"><Icon name="sun"/><span>{locale==='sr'?'Privatna terasa':'Private terrace'}</span></div></div>
+ <section id="apartment" class="section about"><div class="about-heading"><h2><HeadingLines text={locale==='sr'?'Upoznajte ČAR 30':'Discover ČAR 30'}/></h2><p class="about-intro">{details.about}</p></div></section>
+ <section id="apartment-comfort" class="section equipment"><figure class="apartment-photo"><img src="/images/dnevna-4.webp" srcset="/images/responsive/dnevna-4-480.webp 480w, /images/responsive/dnevna-4-900.webp 900w, /images/dnevna-4.webp 1084w" sizes="(max-width:800px) 90vw, (min-width:1510px) 626px, 44vw" alt={locale==='sr'?'Dnevni prostor apartmana ČAR 30 sa izlazom na terasu':'ČAR 30 living area with access to the terrace'} width={sizes['dnevna-4'].width} height={sizes['dnevna-4'].height} loading="lazy"/></figure><div class="equipment-copy"><p class="eyebrow">{details.equipmentLabel}</p><h2><HeadingLines text={details.equipmentTitle}/></h2><div class="editorial-rows">{details.equipment.map(([title,text])=><article><h3>{title}</h3><p>{text}</p></article>)}</div></div><div class="apartment-amenities"><ul class="amenities">{t.amenities.map((a,i)=><li><Icon name={['wifi','kitchen','sun','tv','soundbar','heat','safe','guests'][i]}/><span>{a}</span></li>)}</ul></div></section>
+ <section id="gallery" class="section gallery-section" aria-labelledby="gallery-title"><h2 class="sr-only" id="gallery-title">{locale==='sr'?'Fotografije apartmana, kompleksa i okoline':'Photographs of the apartment, complex and surroundings'}</h2><div class="gallery">{gallery.map((image,i)=>{
+  const category=['bazen-2','bazen-1','bazen','restoran','kompleks','kraljevi-cardaci-spa','spa-kraljevi-cardaci'].includes(image.id)?'complex':['planina','planine'].includes(image.id)?'nature':'apartment';
+  const caption=category==='apartment'?'':image.id.startsWith('bazen')?(locale==='sr'?'Spa i wellness':'Spa and wellness'):image.id==='restoran'?(locale==='sr'?'Restoran kompleksa · uz doplatu':'Complex restaurant · additional charge'):category==='nature'?(locale==='sr'?'Okolina Kopaonika':'Kopaonik surroundings'):image.id==='kompleks'?(locale==='sr'?'Kraljevi Čardaci · foto: Edvard Nalbantjan':'Kraljevi Čardaci · photo: Edvard Nalbantjan'):'Kraljevi Čardaci';
+  return <button class="gallery-item" data-gallery-index={i} data-category={category} data-caption={caption} aria-label={`${t.galleryOpen}: ${image[locale]}`}><img src={`/images/${image.id}.webp`} srcset={`/images/responsive/${image.id}-480.webp 480w, /images/responsive/${image.id}-900.webp 900w, /images/${image.id}.webp ${sizes[image.id].width}w`} sizes="(max-width:650px) 90vw, 48vw" alt={image[locale]} width={sizes[image.id].width} height={sizes[image.id].height} loading="lazy"/>{caption&&<span class="gallery-hover-caption" aria-hidden="true">{caption}</span>}</button>;
+ })}</div></section>
+ <section class="complex"><div class="complex-image"><img src="/images/bazen-2.webp" alt={t.complexAlt} width="1536" height="1024" loading="lazy"/></div><div class="complex-copy"><p class="eyebrow">{t.complexLabel}</p><h2><HeadingLines text={e.complexTitle}/></h2><p>{t.complexText}</p><div class="paid-note"><h3>{t.paid}</h3><p>{details.paidText}</p></div></div></section>
+ <section class="section facilities"><p class="eyebrow">{details.facilitiesLabel}</p><h2><HeadingLines text={details.facilitiesTitle}/></h2><div class="facility-list">{details.facilities.map(([title,text])=><details class="facility-card" name="resort-facilities"><summary><span>{title}</span></summary><div class="facility-answer"><p>{text}</p></div></details>)}</div></section>
+ <section id="experiences" class="section seasons"><p class="eyebrow">{t.seasonsLabel}</p><h2><HeadingLines text={e.seasonsTitle}/></h2><div class="season-grid"><article><img src="/images/kompleks.webp" alt={locale==='sr'?'Kompleks Kraljevi Čardaci pod snegom · foto: Edvard Nalbantjan':'Kraljevi Čardaci in snow · photo: Edvard Nalbantjan'} width="900" height="600" loading="lazy"/><div class="season-copy"><h3>{t.winter}</h3><p>{details.winterText}</p></div></article><article><img src="/images/jelke.webp" alt={locale==='sr'?'Jelke i pogled ka planini na Kopaoniku':'Fir trees and a mountain view in Kopaonik'} width="765" height="768" loading="lazy"/><div class="season-copy"><h3>{t.summer}</h3><p>{details.summerText}</p></div></article></div></section>
+ <section id="availability" class="booking section"><div class="booking-heading"><h2><HeadingLines text={e.bookingTitle}/></h2><p>{locale==='sr'?'Proverite dostupne termine i pošaljite nam upit. Kontaktiraćemo Vas sa informacijama o ceni i uslovima rezervacije.':'Check available dates and send us an inquiry. We will contact you with information about pricing and reservation terms.'}</p></div><p class="booking-subtitle">{e.bookingSubtitle}</p><ReservationInquiry locale={locale}/><div class="booking-process"><h3>{t.inquiryNote}</h3><ol>{t.steps.map(step=><li>{step}</li>)}</ol><p>{t.payment}</p></div></section>
+ <section class="section faq"><div><h2><HeadingLines text={t.faqTitle}/></h2></div><div>{t.faqs.map(([q,a],i)=><details><summary>{q}</summary><p>{i===1 ? details.parkingFaq : a}</p></details>)}</div></section>
+ <section class="contact section"><h2><HeadingLines text={e.contactTitle}/></h2><a class="button" href="#availability">{locale==='sr'?'Pošaljite upit':'Send inquiry'}</a></section>
+</main>
+<dialog data-lenis-prevent id="lightbox" aria-label={t.nav[1]}><div class="lightbox-top"><span id="lightbox-count" aria-live="polite"></span><button id="close-lightbox">{t.close} ×</button></div><div class="lightbox-stage"><button id="previous-photo" aria-label={t.previous}>‹</button><figure><img id="lightbox-image" src="/images/dnevna-2.webp" alt=""/><figcaption id="lightbox-caption"></figcaption></figure><button id="next-photo" aria-label={t.next}>›</button></div></dialog>
+<script>
+ const dialog=document.querySelector<HTMLDialogElement>('#lightbox')!;
+ const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-index]'));
+ const image=document.querySelector<HTMLImageElement>('#lightbox-image')!;
+ let activeButtons=buttons;
+ let index=0;let opener:HTMLButtonElement|undefined;
+ function show(i:number){index=(i+activeButtons.length)%activeButtons.length;const source=activeButtons[index].querySelector('img')!;image.src=source.src;image.alt=source.alt;const caption=document.querySelector<HTMLElement>('#lightbox-caption')!;caption.textContent=activeButtons[index].dataset.caption||'';caption.hidden=!caption.textContent;document.querySelector('#lightbox-count')!.textContent=`${index+1} / ${activeButtons.length}`;}
+ buttons.forEach((button,i)=>button.addEventListener('click',()=>{opener=button;activeButtons=buttons.filter(b=>!b.hidden);show(activeButtons.indexOf(button));dialog.showModal();document.body.style.overflow='hidden';}));
+ document.querySelector('#close-lightbox')?.addEventListener('click',()=>dialog.close());
+ document.querySelector('#previous-photo')?.addEventListener('click',()=>show(index-1));document.querySelector('#next-photo')?.addEventListener('click',()=>show(index+1));
+ dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(index-1);}if(e.key==='ArrowRight'){e.preventDefault();show(index+1);}});
+ dialog.addEventListener('close',()=>{document.body.style.overflow='';opener?.focus();});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+</script>
+
+<Motion/>

@@ -1,0 +1,84 @@
+/* Hero art direction lives here, including all viewport adaptations.
+   Intrinsic grid alignment centers the complete text group in a safe reading
+   area below navigation. No bottom anchoring or content-height transforms. */
+.hero{
+ --hero-inset:clamp(1.5rem,4.6vw,8rem);
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);
+ align-items:center;max-width:none;width:auto;height:calc(100svh - 24px);
+ min-height:36rem;max-height:none;margin:12px;
+ padding:clamp(6rem,12svh,9rem) var(--hero-inset) clamp(3.5rem,8svh,7rem);
+ overflow:hidden;border-radius:26px;background:var(--dark);
+}
+.hero-copy{
+ position:relative;inset:auto;transform:none;z-index:1;align-self:center;justify-self:start;
+ width:100%;max-width:70rem;margin:0;padding:0;color:var(--paper);
+}
+.hero h1{
+ font-family:var(--serif);font-weight:400;font-style:normal;
+ font-size:min(clamp(3rem,6.25vw - .75rem,7rem),clamp(2.75rem,9.5svh,7rem));
+ line-height:1.12;letter-spacing:-.045em;text-wrap:initial;white-space:normal;
+ max-width:none;margin:0 0 clamp(1.25rem,2.8svh,2rem);
+}
+.hero h1>span,.hero h1>em{
+ display:block;width:fit-content;max-width:100%;padding-block:.12em;margin-block:-.12em;
+ font:inherit;color:inherit;letter-spacing:inherit;text-wrap:balance;
+}
+.hero-intro{
+ max-width:44ch;margin:0;color:inherit;white-space:normal;
+ font:400 clamp(.9375rem,.85rem + .25vw,1.125rem)/1.75 var(--sans);letter-spacing:.005em;
+}
+.hero-explore{
+ display:inline-flex;align-items:center;justify-content:center;min-height:50px;width:fit-content;
+ margin-top:clamp(.8rem,2.2svh,1.5rem);padding:.85rem 1.45rem;
+ border:1px solid var(--paper);border-radius:12px;background:var(--paper);color:var(--ink);
+ font:400 clamp(.8125rem,.7rem + .18vw,1rem)/1.5 var(--sans);
+ letter-spacing:.015em;text-decoration:none;
+}
+.hero-explore:hover{background:#e5dacb;border-color:#e5dacb}
+.hero-explore:focus-visible{outline:2px solid var(--paper);outline-offset:5px}
+.hero-photo{position:absolute;inset:0;z-index:-2;align-self:auto;width:100%;height:100%;padding:0;margin:0}
+.hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 59%;filter:brightness(.94)}
+.hero:after{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,rgba(32,26,21,.51),rgba(32,26,21,.27) 54%,rgba(32,26,21,.15)),linear-gradient(180deg,rgba(32,26,21,.12),transparent 34%,rgba(32,26,21,.08));
+}
+/* Preserve the original wordmark; its center never depends on link widths. */
+.header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);left:24px;right:24px}
+.header .brand{position:absolute;grid-area:auto;justify-self:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+.header .brand-mark{font-size:clamp(2.45rem,2.1rem + 1vw,3.5rem)}
+.header .brand-mark i{font-size:.686em}
+.header .header-actions{gap:clamp(.6rem,1.4vw,1.5rem)}
+@media(max-width:900px){.header{left:20px;right:20px}}
+@media(max-width:650px){
+ .hero{--hero-inset:clamp(1.35rem,6vw,2.5rem);height:calc(100svh - 16px);min-height:36rem;margin:8px;border-radius:22px;padding-top:7rem;padding-bottom:4.5rem}
+ .hero-copy{max-width:100%}
+ .hero h1{font-size:clamp(2.25rem,1.25rem + 4.8vw,2.75rem);line-height:1.14;letter-spacing:-.045em;margin-bottom:1.35rem}
+ .hero-intro{font-size:.9375rem;max-width:30ch;line-height:1.75}
+ .hero-explore{margin-top:1rem;font-size:.8125rem}
+ .hero-photo img{object-position:55% 53%}
+ .hero:after{background:linear-gradient(90deg,rgba(32,26,21,.47),rgba(32,26,21,.24)),linear-gradient(180deg,rgba(32,26,21,.08),transparent 30%,rgba(32,26,21,.1))}
+ .header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:0 .4rem;gap:.3rem}
+ .header .brand{min-width:0}.header .header-actions{gap:.35rem}
+ .header .header-cta{font-size:.6875rem}.header .languages a{min-width:28px}
+}
+/* Short landscape screens retain a safe gap beneath the header and a
+   proportionally smaller headline instead of moving the text toward the foot. */
+@media(max-height:650px) and (min-width:651px){
+ .hero{min-height:29rem;padding-top:6rem;padding-bottom:2.5rem}
+ .hero h1{font-size:min(clamp(2.75rem,6.25vw - .75rem,7rem),10svh);margin-bottom:1rem}
+ .hero-explore{margin-top:.6rem}
+}
+
+/* The split is a real photographic column, independent of image aspect ratio. */
+@media(min-width:1024px){
+ .hero{--text-panel:50%;grid-template-columns:var(--text-panel) minmax(0,1fr);padding:0}
+ .hero-copy{grid-column:1;max-width:none;padding:0 clamp(2rem,3vw,5rem)}
+ .hero-photo{left:var(--text-panel);right:0;width:auto}
+ .hero-photo img{object-fit:cover;object-position:50% 45%}
+ .hero:after{left:var(--text-panel);background:linear-gradient(180deg,rgba(32,26,21,.24),rgba(32,26,21,.04) 35%,rgba(32,26,21,.06))}
+ .hero h1{font-size:min(clamp(2.75rem,4.4vw,6.5rem),9svh);line-height:1.16;letter-spacing:-.045em}
+ .hero h1>span,.hero h1>em{white-space:nowrap;text-wrap:initial}
+ .hero-intro{max-width:35ch;font-size:clamp(.9375rem,.8rem + .2vw,1.125rem)}
+ html[lang="en"] .hero h1{font-size:min(clamp(2rem,2.7vw,4.5rem),7svh)}
+}
+@media(min-width:1600px){.hero{--text-panel:42%}}

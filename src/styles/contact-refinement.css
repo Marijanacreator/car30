@@ -1,0 +1,21 @@
+/* A light glass surface; contrast and geometry remain stable while scrolling. */
+.header{background:rgba(240,235,226,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:background-color .5s,color .5s}
+.header.over-hero{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.header #navigation{background:rgba(240,235,226,.96)}
+.header .header-cta{padding:.7rem 1.25rem;min-height:44px;border-radius:10px;text-decoration:none;background:#302c26;color:#fcfbf8;transition:background-color .5s,color .5s}
+.header.over-hero .header-cta{background:#fcfbf8;color:#302c26}
+.header .header-cta:hover{opacity:1;background:#68584a;color:#fff}
+.header.over-hero .header-cta:hover{background:#e4dbce;color:#302c26}
+@media(max-width:650px){.header .header-cta{padding:.6rem .8rem;min-height:40px;font-size:.75rem}.header .header-actions{gap:.3rem}}
+@supports not (backdrop-filter:blur(16px)){.header{background:rgba(240,235,226,.96)}.header.over-hero{background:transparent}}
+@media(prefers-reduced-motion:reduce){.header{transition:none}}
+/* Animate native disclosures where intrinsic size transitions are supported.
+   Older browsers retain the accessible disclosure and text dissolve. */
+@supports (interpolate-size:allow-keywords){
+ .facility-card,.faq details{interpolate-size:allow-keywords}
+ .facility-card::details-content,.faq details::details-content{height:0;overflow:clip;transition:height .6s cubic-bezier(.22,1,.36,1),content-visibility .6s;transition-behavior:allow-discrete}
+ .facility-card[open]::details-content,.faq details[open]::details-content{height:auto}
+}
+@media(prefers-reduced-motion:reduce){.facility-card::details-content,.faq details::details-content{transition:none}}
+html.visitor-reduced-motion .facility-card::details-content,html.visitor-reduced-motion .faq details::details-content{transition:none}
+

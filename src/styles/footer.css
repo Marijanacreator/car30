@@ -1,0 +1,54 @@
+/* Three editorial columns; shared contact alignment on every viewport. */
+.footer{background:var(--dark);color:#fcfbf8;padding:clamp(2.5rem,4vw,4rem) max(var(--gutter),calc((100% - var(--content))/2)) 1rem}
+.footer .footer-top{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:start}
+.footer .footer-top>div,.footer .footer-top>nav{min-width:0;grid-column:auto}
+.footer .footer-logo{display:inline-block;font:400 3.8rem/.95 var(--logo-serif);letter-spacing:-.055em;color:#fcfbf8;text-decoration:none;white-space:nowrap;margin:-.1rem 0 .9rem}
+.footer .footer-logo i{font-size:.64em;font-weight:400}
+.footer .footer-description{font:400 .875rem/1.8 var(--sans);max-width:29ch;color:#c9beb0;margin:0}
+.footer .eyebrow{font:400 .6875rem/1.6 var(--sans);letter-spacing:.11em;color:#c9beb0;margin:0 0 .8rem}
+.footer .footer-nav a,.footer .footer-address a,.footer .footer-social{display:flex;align-items:center;min-height:44px;font:400 .875rem/1.7 var(--sans);text-decoration:none;color:#fcfbf8}
+.footer a:hover{color:#d4c5b2}
+.footer a:focus-visible{outline-color:#fcfbf8;outline-offset:4px}
+.footer .footer-location,.footer .footer-phone{display:flex;align-items:flex-start;gap:.65rem}
+.footer .footer-location>.icon,.footer .footer-phone>.icon{width:18px;height:18px;flex:0 0 18px;margin-top:.22rem;color:#c9beb0}
+.footer .footer-address{scroll-margin-top:120px}
+.footer .footer-place{min-width:0}
+.footer .footer-address address{font:400 .875rem/1.8 var(--sans);margin:0;color:#fcfbf8}
+.footer .footer-address .footer-map-link{display:flex;width:fit-content;gap:.4rem;font-size:.8125rem;color:#c9beb0;margin:0;min-height:44px}
+.footer-map-link span{text-decoration:underline;text-underline-offset:4px}
+.footer-map-link svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:0 0 14px}
+.footer .footer-address .footer-phone{align-items:flex-start;padding-top:.5rem}
+.footer .footer-book{display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:fit-content;margin-top:1.25rem;padding:.65rem 1.3rem;border:1px solid #b8aa98;border-radius:10px;color:#fcfbf8;font:400 .875rem/1.6 var(--sans);text-decoration:none;transition:background-color .45s,color .45s}
+.footer .footer-book:hover{background:#fcfbf8;color:#302c26}
+.footer .footer-social{margin-top:.4rem}
+.footer .footer-bottom{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem;margin-top:clamp(1.75rem,3vw,3rem);padding-top:.75rem;border-top:1px solid #655c51;color:#c9beb0;font:400 .75rem/1.7 var(--sans)}
+.footer .footer-legal{display:flex;flex-wrap:wrap;gap:1.5rem;margin:0}
+.footer .footer-legal a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+@media(max-width:900px){
+ .footer .footer-top{grid-template-columns:1fr 1fr;gap:1.75rem 3rem}
+ .footer .footer-top>.footer-intro{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem}
+ .footer .footer-intro .footer-book{margin:0}
+}
+@media(max-width:600px){
+ .footer{padding-top:1.25rem;padding-bottom:.6rem;text-align:center}
+ .footer .footer-top{grid-template-columns:minmax(0,1fr);gap:.4rem}
+ .footer .footer-top>.footer-intro{display:contents}
+ .footer .footer-brand{order:1}
+ .footer .footer-logo{font-size:3rem;margin-bottom:.4rem}
+ .footer .footer-description{font-size:.8125rem;max-width:34ch;margin-inline:auto}
+ .footer .footer-nav{order:2;display:flex;flex-direction:column;align-items:center;gap:0}
+ .footer .footer-nav .eyebrow{grid-column:1/-1}
+ .footer .eyebrow{margin-bottom:.2rem}
+ .footer .footer-nav a{display:inline-flex;margin:0;min-height:44px}
+ .footer .footer-address{order:3;border-top:1px solid #655c51;padding-top:.45rem}
+ .footer .footer-location{flex-direction:column;align-items:center;gap:.2rem}
+ .footer .footer-location>.icon{margin:0}
+ .footer .footer-address .footer-map-link{margin-inline:auto;justify-content:center}
+ .footer .footer-address .footer-phone{padding-top:0;justify-content:center;align-items:center}
+ .footer .footer-phone>.icon{margin-top:0}
+ .footer .footer-top .footer-book{order:4;width:100%;min-height:48px;margin:0}
+ .footer .footer-social{order:5;margin:0;justify-content:center}
+ .footer .footer-bottom{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:.7rem;padding-top:.45rem}
+ .footer .footer-legal{gap:1.2rem;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.footer .footer-book{transition:none}}

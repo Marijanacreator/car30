@@ -1,0 +1,73 @@
+---
+import type {Locale} from '../i18n/translations';
+import '../styles/reservation.css';
+import '../styles/calendar-clarity.css';
+import '../styles/booking-palette.css';
+import '../styles/reservation-pricing.css';
+const {locale}=Astro.props as {locale:Locale};
+const symplLocal=import.meta.env.DEV;
+const sr=locale==='sr';
+const labels=sr?{
+ calendar:'Dostupnost apartmana',inquiry:'Upit za boravak',previous:'Prethodni mesec',next:'Sledeći mesec',
+ arrival:'Datum dolaska',departure:'Datum odlaska',guests:'Broj gostiju',name:'Ime i prezime',email:'Adresa e-pošte',phone:'Broj telefona',message:'Dodatna poruka',optional:'opciono',submit:'Pošaljite upit',
+ available:'Slobodne noći',unavailable:'Zauzete noći',selected:'Vaš boravak',prompt:'Učitavanje dostupnosti…',
+ }:{calendar:'Apartment availability',inquiry:'Stay inquiry',previous:'Previous month',next:'Next month',arrival:'Check-in date',departure:'Check-out date',guests:'Number of guests',name:'Full name',email:'Email address',phone:'Phone number',message:'Additional message',optional:'optional',submit:'Send inquiry',available:'Available nights',unavailable:'Booked nights',selected:'Your stay',prompt:'Loading availability…'};
+const weekdays=sr?['Po','Ut','Sr','Če','Pe','Su','Ne']:['Mo','Tu','We','Th','Fr','Sa','Su'];
+// Server-render the first month so the calendar is visible before JavaScript runs.
+const today=new Date();today.setHours(0,0,0,0);
+const first=new Date(today.getFullYear(),today.getMonth(),1);
+
+const offset=(first.getDay()+6)%7;
+const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+const iso=(date:Date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const cells=Array.from({length:Math.ceil((offset+days)/7)*7},(_,i)=>i-offset+1);
+---
+<div class="reservation-experience" data-reservation data-locale={locale} data-sympl-local={symplLocal ? 'true' : undefined}>
+ <div class="availability-panel" aria-labelledby="availability-title">
+  <div class="reservation-panel-heading"><h3 id="availability-title">{labels.calendar}</h3></div>
+  <p class="calendar-help" id="calendar-help">{sr?'Izaberite dolazak, zatim odlazak. Klikom na drugi datum posle dolaska skraćujete ili produžavate boravak. Datum odlaska se ne naplaćuje.':'Select check-in, then check-out. Click another date after check-in to shorten or extend your stay. The check-out date is not charged.'}</p>
+  <div class="calendar-navigation"><button type="button" data-calendar-prev aria-label={labels.previous}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h4 data-calendar-month aria-live="polite">{new Intl.DateTimeFormat(sr?'sr-Latn-RS':'en-GB',{month:'long',year:'numeric'}).format(first)}</h4><button type="button" data-calendar-next aria-label={labels.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+  <table class="availability-calendar" aria-labelledby="availability-title" aria-describedby="calendar-help calendar-selection"><thead><tr>{weekdays.map(day=><th scope="col">{day}</th>)}</tr></thead><tbody data-calendar-body>{Array.from({length:cells.length/7},(_,row)=><tr>{cells.slice(row*7,row*7+7).map(day=><td>{day>0&&day<=days&&<button type="button" data-date={iso(new Date(first.getFullYear(),first.getMonth(),day))} disabled>{day}</button>}</td>)}</tr>)}</tbody></table>
+  <p class="calendar-price-status" data-pricing-status role="status">{sr?'Učitavanje cena noćenja…':'Loading nightly prices…'}</p>
+  <button type="button" class="pricing-retry" data-retry-prices hidden>{sr?'Pokušajte ponovo da učitate cene':'Retry loading prices'}</button>
+  <div class="calendar-legend"><span><i class="legend-available" aria-hidden="true"></i>{labels.available}</span><span><i class="legend-unavailable" aria-hidden="true">15</i>{labels.unavailable}</span><span title={sr?'Dan odjave ili završetka blokade; moguć je novi dolazak.':'Check-out or end of a blocked period; a new check-in is possible.'}><i class="legend-turnover" aria-hidden="true"></i>{sr?'Odjava / moguć dolazak':'Check-out / check-in possible'}</span><span><i class="legend-selected" aria-hidden="true"></i>{labels.selected}</span></div>
+  <p id="calendar-selection" class="calendar-selection" data-calendar-selection aria-live="polite">{labels.prompt}</p>
+  <div class="calendar-quote-summary" data-calendar-quote-summary hidden aria-live="polite"><span>{sr?'UKUPNO':'TOTAL'}</span><strong data-calendar-quote-total></strong></div>
+
+  <div class="calendar-tools">
+   <button type="button" class="calendar-refresh" data-refresh-availability><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12-5L4 10m16 4-3 3A7 7 0 0 1 5 12"/></svg><span>{sr?'Osvežite dostupnost':'Refresh availability'}</span></button>
+   <button type="button" class="calendar-clear" data-clear-dates hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>{sr?'Obrišite izabrane datume':'Clear selected dates'}</span></button>
+  </div>
+ </div>
+ <div class="inquiry-panel" aria-labelledby="inquiry-title">
+  <div class="reservation-panel-heading"><h3 id="inquiry-title">{labels.inquiry}</h3></div>
+  <form data-local-inquiry onsubmit="return false" aria-describedby="inquiry-feedback" aria-labelledby="inquiry-title">
+   <div class="inquiry-date-row"><label for="arrival">{labels.arrival}<input id="arrival" data-arrival type="date" min={iso(today)} required/></label><label for="departure">{labels.departure}<input id="departure" data-departure type="date" min={iso(today)} required/></label></div>
+   <label for="guests">{labels.guests}<select id="guests" required>{[1,2,3].map(n=><option value={n} selected={n===2}>{n} {sr?(n===1?'gost':'gosta'):(n===1?'guest':'guests')}</option>)}</select></label>
+   <section class="stay-quote" aria-label={sr?'Okvirna cena boravka':'Indicative stay price'}>
+    <p class="quote-status" data-quote-status role="status">{sr?'Izaberite dolazak i odlazak za okvirni obračun.':'Select check-in and check-out for an indicative quote.'}</p>
+    <div data-quote-result hidden>
+     <dl class="quote-breakdown">
+      <div><dt>{sr?'Broj noćenja':'Nights'}</dt><dd data-price-nights></dd></div>
+      <div data-price-subtotal-row hidden><dt>{sr?'Međuzbir':'Subtotal'}</dt><dd data-price-subtotal></dd></div>
+      <div data-price-adjustment-row hidden><dt data-price-adjustment-label></dt><dd data-price-adjustment></dd></div>
+      <div class="quote-total"><dt>{sr?'UKUPNO':'TOTAL'}</dt><dd data-price-total></dd></div>
+     </dl>
+    </div>
+    <button type="button" class="pricing-retry" data-retry-quote hidden>{sr?'Ponovite obračun':'Retry calculation'}</button>
+    <p class="quote-minimum"><span class="note-asterisk" aria-hidden="true">*</span> <span data-price-minimum>{sr?'Minimalni boravak: 2 noćenja.':'Minimum stay: 2 nights.'}</span></p>
+    <p class="quote-notice"><span class="note-asterisk" aria-hidden="true">*</span> {sr?'Prikazana cena je informativna i može biti korigovana u dogovoru sa vlasnikom.':'The displayed price is indicative and may be adjusted by agreement with the owner.'}</p>
+   </section>
+   <label for="guest-name">{labels.name}<input id="guest-name" type="text" autocomplete="name" maxlength="120" required/></label>
+   <div class="inquiry-contact-row"><label for="guest-email">{labels.email}<input id="guest-email" type="email" autocomplete="email" maxlength="180" required/></label><label for="guest-phone">{labels.phone}<input id="guest-phone" type="tel" autocomplete="tel" maxlength="40" required/></label></div>
+   <label for="guest-message">{labels.message} <span>({labels.optional})</span><textarea id="guest-message" rows="3" maxlength="2000"></textarea></label>
+   <div data-price-confirmation hidden><label><input type="checkbox" data-confirm-price/> {sr?'Pregledao/la sam novi obračun i potvrđujem prikazanu cenu.':'I have reviewed the updated quote and confirm the displayed price.'}</label></div>
+   <button class="inquiry-submit" type="submit" disabled>{labels.submit}</button>
+   <p id="inquiry-feedback" class="inquiry-feedback" data-inquiry-feedback role="status" hidden></p>
+  </form>
+ </div>
+</div>
+<script>
+ import {mountReservation} from '../scripts/reservation';
+ document.querySelectorAll<HTMLElement>('[data-reservation]').forEach(mountReservation);
+</script>

@@ -1,0 +1,22 @@
+// Photographs selected by the owner for the website gallery.
+export const photos = [
+ {id:'dnevna-2',source:'dnevna 2.png',sr:'Dnevni prostor apartmana sa sofom i foteljom',en:'Apartment living area with a sofa and armchair'},
+ {id:'dnevna-6',source:'dnevna6.png',sr:'Dnevni prostor sa televizorom i garderoberom',en:'Living area with a television and wardrobe'},
+ {id:'dnevna-5',source:'dnevna 5.png',sr:'Dnevna soba sa trosedom, foteljom i stolovima',en:'Living room with a sofa, armchair and coffee tables'},
+ {id:'terasa',source:'TERASA.png',sr:'Izlaz iz apartmana na privatnu terasu',en:'Doorway from the apartment to the private terrace'},
+ {id:'dnevna-4',source:'dnevna 4.png',sr:'Dnevni prostor sa stolom, sofom i garderoberom',en:'Living area with a coffee table, sofa and wardrobe'},
+ {id:'kuhinja',source:'kuhinja.png',sr:'Kuhinja sa frižiderom i radnom površinom',en:'Kitchen with a refrigerator and worktop'},
+ {id:'sto-stolice',source:'sto stolice.png',sr:'Trpezarijski sto i stolice u apartmanu',en:'Dining table and chairs in the apartment'},
+ {id:'kupatilo',source:'kupatilo.webp',sr:'Kupatilo apartmana sa tuš-kabinom',en:'Apartment bathroom with a shower enclosure'},
+ {id:'hodnik',source:'hodnik.webp',sr:'Ulazni hodnik apartmana',en:'Apartment entrance hallway'},
+ {id:'dnevna-kuhinjski-kutak',source:'dnevna.png',sr:'Dnevni prostor sa televizorom i kuhinjskim kutkom',en:'Living area with a television and kitchenette'},
+ {id:'bazen-2',source:'bazen 2.png',sr:'Unutrašnji bazen kompleksa - usluga uz doplatu',en:'Indoor pool at the complex - additional charges apply'},
+ {id:'bazen-1',source:'bazen 1.png',sr:'Bazen i prostor za opuštanje - usluga uz doplatu',en:'Pool and relaxation area - additional charges apply'},
+ {id:'bazen',source:'bazen.png',sr:'Bazenski prostor kompleksa - usluga uz doplatu',en:'Pool area at the complex - additional charges apply'},
+ {id:'restoran',source:'RESTORAN.png',sr:'Restoran kompleksa - potrošnja nije uključena u smeštaj',en:'Restaurant at the complex - meals are not included in accommodation'},
+ {id:'planina',source:'planina.png',sr:'Zeleni obronci i planinski vrhovi Kopaonika',en:'Green slopes and mountain peaks of Kopaonik'},
+ {id:'planine',source:'planine.webp',sr:'Panorama planinskih predela',en:'Panoramic mountain scenery'},
+ {id:'kompleks',source:'kompleks.png',sr:'Kompleks Kraljevi Čardaci u snežnom planinskom okruženju · foto: Edvard Nalbantjan',en:'Kraljevi Čardaci complex in snowy mountain surroundings · photo: Edvard Nalbantjan'},
+ {id:'kraljevi-cardaci-spa',source:'kraljevi cardaci spa.png',sr:'Letnja terasa kompleksa Kraljevi Čardaci',en:'Summer terrace at Kraljevi Čardaci'},
+ {id:'spa-kraljevi-cardaci',source:'spa kraljevi cardaci.png',sr:'Ulaz u kompleks Kraljevi Čardaci tokom zime',en:'Entrance to Kraljevi Čardaci in winter'},
+] as const;

@@ -1,0 +1,24 @@
+.mobile-menu-languages,.reservation-label-mobile{display:none}
+@media(max-width:650px){
+ .header .header-actions>.languages{display:none}
+ .header .reservation-label-desktop{display:none}
+ .header .reservation-label-mobile{display:inline}
+ .header .header-cta{min-height:44px;padding:.55rem .8rem}
+ .header .brand-mark{font-size:clamp(2.05rem,10.6vw,2.45rem)}
+ .header .brand{left:50%;top:50%;transform:translate(-50%,-50%)}
+ .header #navigation .mobile-menu-languages{display:flex;align-items:center;gap:.8rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #c7bcad;color:var(--ink)}
+ .mobile-menu-languages>span{margin-right:auto;font:400 .8125rem/1.5 var(--sans);color:var(--muted)}
+ .header #navigation .mobile-menu-languages a{font:400 .875rem/1.5 var(--sans);min-height:44px;min-width:44px;justify-content:center}
+ .header #navigation .mobile-menu-languages a[aria-current=page]{text-decoration:underline;text-underline-offset:6px}
+ .hero-copy{top:-6svh}
+ .hero h1{font-size:clamp(2.475rem,11vw,2.95rem);line-height:1.08}
+ .hero h1>span,.hero h1>em{white-space:nowrap;text-wrap:initial}
+ html[lang=en] .hero h1{font-size:clamp(1.3rem,6.8vw,1.85rem)}
+ .hero-explore{min-height:46px;padding:.7rem 1.15rem;font-size:.78125rem;margin-top:clamp(1.75rem,4svh,2.75rem);margin-left:0}
+ .heading-line{overflow:clip}
+}
+@media(max-width:650px) and (max-height:650px){
+ .hero{min-height:32rem;padding-top:6rem;padding-bottom:2.5rem}
+ .hero-copy{top:-2svh}
+ .hero-explore{margin-top:1.5rem}
+}

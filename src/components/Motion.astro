@@ -1,0 +1,10 @@
+<script>
+  import 'lenis/dist/lenis.css';
+  import { mountMotion } from '../scripts/motion';
+
+  let destroy = mountMotion();
+  window.addEventListener('pagehide', () => destroy());
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) destroy = mountMotion();
+  });
+</script>

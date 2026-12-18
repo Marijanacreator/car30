@@ -1,0 +1,38 @@
+/* Owner-selected Warm Ivory palette; content and layout remain unchanged. */
+main>.booking{background:#f5f1ea;color:#302c26;--on-dark:#302c26}
+.booking .booking-heading h2,.booking .reservation-panel-heading h3,.booking .booking-process h3{color:#302c26}
+.booking .booking-heading>p,.booking .booking-process p,.booking .booking-process ol,.booking .calendar-help,.booking .calendar-selection,.booking .calendar-legend,.booking .availability-disclaimer,.booking .inquiry-demo-note,.booking .inquiry-panel label,.booking .inquiry-panel label>span{color:#74695c}
+.booking .reservation-experience,.booking .inquiry-panel,.booking .booking-process{border-color:#d4c9bb}
+.booking .calendar-date-summary>div{border-color:#d4c9bb}
+.booking .calendar-date-summary>div[aria-current="step"]{border-color:#66594a}
+.booking .calendar-date-summary span{color:#74695c}
+.booking .calendar-date-summary strong,.booking .calendar-navigation,.booking .availability-calendar th{color:#302c26}
+.booking .calendar-navigation button{border-color:#d4c9bb;background:#fff;color:#302c26}
+.booking .calendar-navigation button:hover:not(:disabled){background:#e4dbce}
+.booking .availability-calendar button{background:#fff;border-color:#d4c9bb;color:#302c26}
+.booking .availability-calendar button:hover:not(:disabled){background:#ece5db;border-color:#66594a}
+.booking .availability-calendar button:disabled{background:transparent;border-color:transparent;color:#928779}
+.booking .availability-calendar button[data-availability="past"]{color:#a79d90}
+.booking .availability-calendar button[data-state="range"],.booking .availability-calendar button[data-state="range"]:hover{background:#66594a;border-color:#66594a;color:#fff}
+.booking .availability-calendar button[data-state="arrival"],.booking .availability-calendar button[data-state="arrival"]:hover{background:#66594a;border-color:#66594a;color:#fff}
+.booking .availability-calendar button[data-state="departure"],.booking .availability-calendar button[data-state="departure"]:hover{background:#f5f1ea;border-color:#66594a;color:#66594a;text-decoration:none}
+.booking .calendar-legend .legend-available{background:#fff;border-color:#d4c9bb}
+.booking .calendar-legend .legend-selected{background:#66594a;border-color:#66594a}
+.booking .calendar-legend .legend-unavailable{color:#928779}
+.booking .calendar-clear{color:#66594a}
+.booking .inquiry-panel :is(input,select,textarea){background:#fff;border-color:#d4c9bb;color:#302c26;color-scheme:light}
+.booking .inquiry-panel :is(input,select,textarea):hover{border-color:#74695c}
+.booking .inquiry-panel :is(input,select,textarea):focus-visible{background:#fff;outline-color:#66594a}
+.booking .inquiry-panel select option{background:#fff;color:#302c26}
+.booking .inquiry-submit{background:#66594a;border-color:#66594a;color:#fff}
+.booking .inquiry-submit:hover{background:#302c26;border-color:#302c26}
+.booking .inquiry-feedback{background:#fff;border-color:#d4c9bb;color:#302c26}
+.booking .reservation-experience :is(button,input,select,textarea):focus-visible{outline-color:#66594a}
+
+.booking .calendar-refresh{display:inline-block;border:0;background:none;padding:.5rem 0;color:#66594a;font:inherit;font-size:.75rem;text-decoration:underline;text-underline-offset:.2em;min-height:44px;margin-right:1rem}
+.booking .inquiry-submit:disabled{opacity:.6;cursor:wait}
+/* A short lower stroke marks a changeover day; the available-night state stays intact. */
+.booking .availability-calendar button[data-turnover="true"]{position:relative}
+.booking .availability-calendar button[data-turnover="true"]::after{content:"";position:absolute;left:7px;bottom:5px;width:calc(50% - 7px);height:3px;border-radius:2px;background:currentColor;opacity:.65;pointer-events:none}
+.booking .calendar-legend .legend-turnover{position:relative;background:#fff;border:1px solid #d4c9bb;color:#66594a}
+.booking .calendar-legend .legend-turnover::after{content:"";position:absolute;left:2px;bottom:2px;width:7px;height:2px;border-radius:1px;background:currentColor;opacity:.65}

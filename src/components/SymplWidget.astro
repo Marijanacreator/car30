@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import {sympl} from '../config/sympl';
+import {translations, type Locale} from '../i18n/translations';
+const {locale,kind} = Astro.props as {locale:Locale;kind:'calendar'|'inquiry'};
+const t=translations[locale];
+const embed=sympl.enabled ? sympl[kind][locale] : '';
+---
+<div class="widget" data-sympl-widget data-lenis-prevent>
+ <h3>{t[kind]}</h3>
+ {embed ? <><p class="widget-status" role="status">{t.loading}</p><div class="embed" set:html={embed}/><p class="widget-error" role="alert" hidden>{t.widgetError}</p></> : <div class="widget-placeholder"><span class="widget-icon"><Icon name={kind==='calendar'?'calendar':'mail'}/></span><span class="prototype-label">{t.dev}</span><p>{kind==='calendar'?t.calendarPlaceholder:t.inquiryPlaceholder}</p><small>{kind==='calendar'?t.calendarHelp:t.inquiryHelp}</small></div>}
+</div>
+<script>
+ document.querySelectorAll<HTMLElement>('[data-sympl-widget]').forEach(widget=>{
+  const embed=widget.querySelector('.embed');if(!embed)return;
+  const status=widget.querySelector<HTMLElement>('.widget-status');const error=widget.querySelector<HTMLElement>('.widget-error');
+  const frames=embed.querySelectorAll('iframe');
+  const fail=()=>{if(status)status.hidden=true;if(error)error.hidden=false;};
+  // Non-iframe official embeds require the provider's documented ready callback.
+  const timer=window.setTimeout(fail,15000);
+  if(frames.length===1){frames[0].addEventListener('load',()=>{window.clearTimeout(timer);if(status)status.hidden=true;});frames[0].addEventListener('error',()=>{window.clearTimeout(timer);fail();});}
+ });
+</script>

@@ -1,0 +1,20 @@
+{
+  "name": "car30",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/astro.mjs dev --host 127.0.0.1",
+    "build": "node scripts/astro.mjs build",
+    "preview": "node scripts/astro.mjs preview --host 127.0.0.1",
+    "test": "node scripts/check.mjs && node --experimental-strip-types scripts/check-reservation.mjs && node --experimental-strip-types scripts/check-sympl.mjs && node --experimental-strip-types scripts/check-availability.mjs && node --experimental-strip-types scripts/check-pricing-client.mjs && node scripts/check-worker-calendar.mjs && node --experimental-strip-types scripts/check-worker-form.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

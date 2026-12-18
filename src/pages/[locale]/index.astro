@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+import Home from '../../sections/Home.astro';
+export function getStaticPaths(){return ['sr','en'].map(locale=>({params:{locale},props:{locale}}));}
+const {locale}=Astro.props;
+---
+<Base locale={locale}><Home locale={locale}/></Base>

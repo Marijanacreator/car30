@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {LatestRequest,fetchCalendar,fetchQuote} from '../src/scripts/reservation-pricing.ts';
+const signal=new AbortController().signal;
+const quote={arrival:'2027-01-11',departure:'2027-01-14',guests:2,nights:3,currency:'EUR',subtotal:250,subtotalCents:25000,total:250,totalCents:25000,adjustment:{kind:'none',percent:0,amount:0,amountCents:0},policy:{minimumNights:2}};
+let calls=0;
+const transport=async(url,options)=>{calls++;assert.equal(options.method,'GET');assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');return Response.json({ok:true,quote});};
+assert.equal((await fetchQuote(quote.arrival,quote.departure,2,signal,transport)).total,250);assert.equal(calls,1);
+const signed=await fetchQuote(quote.arrival,quote.departure,2,signal,async()=>Response.json({ok:true,quote,quoteToken:'signed-token',quoteTokenExpiresAt:2000000000}));assert.equal(signed.quoteToken,'signed-token');assert.equal(signed.quoteTokenExpiresAt,2000000000);
+await assert.rejects(fetchQuote(quote.arrival,quote.departure,3,signal,transport),/INVALID_RESPONSE/);
+await assert.rejects(fetchQuote(quote.arrival,quote.departure,2,signal,async()=>Response.json({ok:false,code:'MINIMUM_STAY_2_NIGHTS'},{status:422})),/MINIMUM_STAY_2_NIGHTS/);
+await assert.rejects(fetchQuote(quote.arrival,quote.departure,2,signal,async()=>{throw Error('offline');}),/offline/);
+await assert.rejects(fetchQuote(quote.arrival,quote.departure,2,signal,async()=>new Response('not json')));
+calls=0;const calendar={start:'2027-01-11',end:'2027-01-14',currency:'EUR',prices:[{date:'2027-01-11',amount:90,amountCents:9000},{date:'2027-01-12',amount:90,amountCents:9000},{date:'2027-01-13',amount:70,amountCents:7000}]};
+const prices=await fetchCalendar(calendar.start,calendar.end,signal,async url=>{calls++;assert(url.includes('/calendar-rates?'));return Response.json({ok:true,calendar});});assert.equal(prices.prices.length,3);assert.equal(calls,1);
+await assert.rejects(fetchCalendar(calendar.start,calendar.end,signal,async()=>Response.json({ok:true,calendar:{...calendar,prices:calendar.prices.slice(0,2)}})),/INVALID_RESPONSE/);
+await assert.rejects(fetchCalendar(calendar.start,calendar.end,signal,async()=>Response.json({ok:true,calendar:{...calendar,prices:[...calendar.prices].reverse()}})),/INVALID_RESPONSE/);
+// A transport may ignore abort: stale results and stale errors must still be ignored.
+const latest=new LatestRequest();let acceptOld,rejectOld;const accepted=[],errors=[];
+const old=latest.run(()=>new Promise((resolve,reject)=>{acceptOld=resolve;rejectOld=reject;}),value=>accepted.push(value),error=>errors.push(error));
+await latest.run(async()=>250,value=>accepted.push(value),error=>errors.push(error));acceptOld(999);await old;assert.deepEqual(accepted,[250]);assert.deepEqual(errors,[]);
+const oldError=latest.run(()=>new Promise((resolve,reject)=>{rejectOld=reject;}),value=>accepted.push(value),error=>errors.push(error));
+await latest.run(async()=>300,value=>accepted.push(value),error=>errors.push(error));rejectOld(Error('stale'));await oldError;assert.deepEqual(accepted,[250,300]);assert.deepEqual(errors,[]);
+let resolveCancelled;const cancelled=latest.run(()=>new Promise(resolve=>{resolveCancelled=resolve;}),value=>accepted.push(value),error=>errors.push(error));latest.cancel();resolveCancelled(800);await cancelled;assert.deepEqual(accepted,[250,300]);
+console.log('PASS: quote identity and money validation, monthly batching, incomplete/malformed/API/offline errors and stale-response cancellation. No live inquiries.');

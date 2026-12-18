@@ -1,0 +1,86 @@
+---
+import { translations, type Locale } from '../i18n/translations';
+import {editorial} from '../i18n/editorial';
+import { property } from '../config/property';
+import '../styles/global.css';
+import '../styles/typography.css';
+import '../styles/hero.css';
+import '../styles/section-rhythm.css';
+import '../styles/apartment-editorial.css';
+import '../styles/facility-cards.css';
+import '../styles/contact-refinement.css';
+import '../styles/footer.css';
+import '../styles/mobile-refinement.css';
+import Icon from '../components/Icon.astro';
+const { locale, page = '' } = Astro.props as {locale:Locale; page?:string};
+const t = translations[locale];
+const e = editorial[locale];
+const base = property.siteUrl;
+const shareBase = (base || property.previewUrl).replace(/\/$/,'');
+const shareImage = `${shareBase}/images/hero-share.jpg`;
+const shareAlt = locale === 'sr' ? 'Dnevni prostor apartmana ČAR 30 sa sofom i izlazom na terasu' : 'ČAR 30 apartment living area with a sofa and terrace doors';
+const path = `/${locale}/${page ? page+'/' : ''}`;
+---
+<!doctype html>
+<html lang={t.lang}>
+ <head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{page ? `${page === 'privacy' ? t.privacy : t.legal} | ČAR 30` : t.title}</title>
+  <meta name="description" content={t.description}/><meta name="robots" content={base ? 'index,follow' : 'noindex,nofollow'}/>
+  <meta property="og:title" content={t.title}/><meta property="og:description" content={t.description}/><meta property="og:type" content="website"/>
+  <meta property="og:locale" content={locale === 'sr' ? 'sr_RS' : 'en_GB'}/>
+  {base && <><link rel="canonical" href={base+path}/><link rel="alternate" hreflang="sr-Latn" href={`${base}/sr/${page ? page+'/' : ''}`}/><link rel="alternate" hreflang="en" href={`${base}/en/${page ? page+'/' : ''}`}/><link rel="alternate" hreflang="x-default" href={`${base}/sr/`}/></>}
+  <meta property="og:url" content={shareBase+path}/>
+  <meta property="og:image" content={shareImage}/><meta property="og:image:secure_url" content={shareImage}/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:width" content="800"/><meta property="og:image:height" content="1071"/><meta property="og:image:alt" content={shareAlt}/>
+  <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={t.title}/><meta name="twitter:description" content={t.description}/><meta name="twitter:image" content={shareImage}/><meta name="twitter:image:alt" content={shareAlt}/>
+  <link rel="preload" href="/fonts/lora-latin-extended.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/fonts/manrope-regular.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Apartment',name:property.name,address:{'@type':'PostalAddress',streetAddress:property.address,addressLocality:property.locality,addressCountry:property.country},occupancy:{'@type':'QuantitativeValue',maxValue:property.capacity}})}/>
+ </head>
+ <body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <header class:list={["header", {"over-hero":!page}]}><a class="brand" href={`/${locale}/`} aria-label="ČAR 30"><span class="brand-mark">ČAR <i>30</i></span><span class="brand-sub">KOPAONIK</span></a>
+   <button class="menu-toggle" aria-label={t.menu} aria-expanded="false" aria-controls="navigation"><Icon name="menu"/></button>
+   <nav id="navigation" aria-label={t.menu}>{t.nav.map((item,i)=><a href={`/${locale}/#${['apartment','gallery','experiences','contact'][i]}`}>{item}</a>)}<div class="mobile-menu-languages" aria-label={locale==='sr'?'Jezik':'Language'}><span>{locale==='sr'?'Jezik':'Language'}</span><a href={`/sr/${page ? page+'/' : ''}`} lang="sr-Latn" aria-current={locale==='sr'?'page':undefined}>SR</a><a href={`/en/${page ? page+'/' : ''}`} lang="en" aria-current={locale==='en'?'page':undefined}>EN</a></div></nav>
+   <div class="header-actions"><div class="languages" aria-label="Language"><a href={`/sr/${page ? page+'/' : ''}`} lang="sr-Latn" aria-current={locale==='sr'?'page':undefined}>SR</a><span>/</span><a href={`/en/${page ? page+'/' : ''}`} lang="en" aria-current={locale==='en'?'page':undefined}>EN</a></div><a class="header-cta" href={`/${locale}/#availability`} aria-label={locale==='sr'?'Rezerviši':'Book your stay'}><span class="reservation-label-desktop">{locale==='sr'?'Rezerviši':'Book your stay'}</span><span class="reservation-label-mobile" aria-hidden="true">{locale==='sr'?'Rezerviši':'Book'}</span></a></div>
+  </header>
+  <slot/>
+  <footer class="footer">
+   <div class="footer-top">
+    <div class="footer-intro"><div class="footer-brand"><a class="footer-logo" href={`/${locale}/`} aria-label="ČAR 30">ČAR <i>30</i></a><p class="footer-description">{t.footer}</p></div><a class="footer-book" href={`/${locale}/#availability`}>{locale==='sr'?'Rezerviši':'Book your stay'}</a>{property.instagram && <a class="footer-social" href={property.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}</div>
+    <nav class="footer-nav" aria-label={e.footerNav}><p class="eyebrow">{e.footerNav}</p>{t.nav.map((label,i)=><a href={`/${locale}/#${['apartment','gallery','experiences','contact'][i]}`}>{label}</a>)}</nav>
+    <div class="footer-address" id="contact"><p class="eyebrow">{locale==='sr'?'Kontakt i lokacija':'Contact and location'}</p><div class="footer-location"><Icon name="pin"/><div class="footer-place"><address>{property.address}<br/>Kopaonik, {locale==='sr'?'Srbija':'Serbia'}</address><a class="footer-map-link" href={property.mapUrl} target="_blank" rel="noopener noreferrer"><span>{locale==='sr'?'Prikažite na mapi':'View on map'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>{property.phone && <a class="footer-phone" href={`tel:${property.phone.replace(/\s/g,'').replace(/^0/,'+381')}`}><Icon name="phone"/><span>{property.phone}</span></a>}{property.email && <a href={`mailto:${property.email}`}>{property.email}</a>}</div>
+   </div>
+   <div class="footer-bottom"><span>© {new Date().getFullYear()} ČAR 30</span><div class="footer-legal"><a href={`/${locale}/privacy/`}>{t.privacy}</a><a href={`/${locale}/legal/`}>{t.legal}</a></div></div>
+  </footer>
+  <script>
+   const menu=document.querySelector<HTMLButtonElement>('.menu-toggle');
+   const nav=document.querySelector<HTMLElement>('#navigation');
+   const header=document.querySelector<HTMLElement>('.header');
+   function closeMenu(restoreFocus=false){
+    const wasOpen=menu?.getAttribute('aria-expanded')==='true';
+    menu?.setAttribute('aria-expanded','false');nav?.classList.remove('open');header?.classList.remove('menu-open');
+    if(wasOpen&&restoreFocus)menu?.focus();
+   }
+   menu?.addEventListener('click',()=>{
+    const open=menu.getAttribute('aria-expanded')!=='true';
+    menu.setAttribute('aria-expanded',String(open));nav?.classList.toggle('open',open);header?.classList.toggle('menu-open',open);
+    if(open)nav?.querySelector<HTMLAnchorElement>('a')?.focus();
+   });
+   nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu(true);});
+   document.addEventListener('click',e=>{if(e.target instanceof Node&&!header?.contains(e.target))closeMenu();});
+   header?.addEventListener('focusout',e=>{if(e.relatedTarget instanceof Node&&!header.contains(e.relatedTarget))closeMenu();});
+   const hero=document.querySelector('.hero');
+   if(hero&&header){
+    const observer=new IntersectionObserver(([entry])=>{
+     header.classList.toggle('over-hero',entry.isIntersecting);
+    },{rootMargin:'-90px 0px 0px 0px',threshold:0});
+    observer.observe(hero);
+    window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+    window.addEventListener('pageshow',event=>{if(event.persisted)observer.observe(hero);});
+   }
+  </script>
+ </body>
+</html>

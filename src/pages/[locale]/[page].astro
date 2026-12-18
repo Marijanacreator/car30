@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+import {translations,type Locale} from '../../i18n/translations';
+export function getStaticPaths(){return ['sr','en'].flatMap(locale=>['privacy','legal'].map(page=>({params:{locale,page},props:{locale,page}})));}
+const {locale,page}=Astro.props as {locale:Locale;page:string};const t=translations[locale];
+---
+<Base locale={locale} page={page}><main id="main" class="section legal"><p class="eyebrow">ČAR 30</p><h1>{page==='privacy'?t.privacy:t.legal}</h1><p>{page==='privacy'?t.privacyText:t.legalText}</p><a class="button" href={`/${locale}/`}>{t.home}</a></main></Base>

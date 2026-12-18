@@ -1,0 +1,35 @@
+/* Color marks chapters, while the inner reading width stays consistent.
+   Location and practical information have distinct ivory and white chapters. */
+:root{--section-white:#fcfbf8;--section-ivory:#f0ebe2;--section-sand:#e4dbce;--section-espresso:#302c26}
+body:has(main>.hero){background:var(--section-white)}
+main>.section:not(.hero),main>.complex{
+ width:100%;max-width:none;margin-inline:0;
+ padding-inline:max(var(--gutter),calc((100% - var(--content))/2));
+}
+main>.about,main>.gallery-section,main>.facilities,main>.reviews,main>.contact{background:var(--section-white)}
+main>.equipment,main>.location{background:var(--section-ivory)}
+main>.complex,main>.seasons,main>.faq{background:#fff}
+main>.booking{background:var(--section-espresso)}
+.stay-overview{
+ max-width:none;width:100%;background:var(--section-white);
+ justify-content:center;gap:clamp(2rem,8vw,8rem);
+}
+main>.equipment.section,main>.seasons.section{padding-top:var(--story-gap);padding-bottom:var(--story-gap)}
+main>.about{padding-bottom:var(--story-gap)}
+main>.facilities.section{padding-top:var(--story-gap);padding-bottom:var(--story-gap)}
+/* The resort story remains on a continuous field, rather than a floating card. */
+main>.complex{margin-block:0;padding-block:var(--story-gap)}
+main>.complex .complex-copy{
+ background:transparent;border-radius:0;width:100%;max-width:none;
+ margin:clamp(2rem,4vw,4rem) 0 0;padding:0;
+}
+main>.complex .paid-note{border-top:0;padding-top:.5rem}
+main>.reviews{border-bottom:0}
+main>.location{padding-top:var(--story-gap);padding-bottom:var(--story-gap)}
+main>.faq{padding-top:var(--story-gap);padding-bottom:var(--story-gap)}
+main>.contact{border-top:0}
+@media(max-width:650px){
+ .stay-overview{justify-content:space-between;gap:.8rem}
+ main>.gallery-section.section{padding-inline:10px}
+ main>.complex .complex-copy{margin-top:2rem;padding:0;width:100%;border-radius:0}
+}

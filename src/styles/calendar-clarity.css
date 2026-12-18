@@ -1,0 +1,24 @@
+/* Two explicit steps and a legend that matches the calendar's visual states. */
+.availability-panel .reservation-panel-heading{margin-bottom:1rem}
+.calendar-help{font-size:.875rem;line-height:1.7;color:#eee5d9;margin-bottom:1.5rem}
+.calendar-date-summary{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.8rem}
+.calendar-date-summary>div{padding:0 0 .85rem;border-bottom:2px solid #857969}
+.calendar-date-summary>div[aria-current="step"]{border-color:#f2ede4}
+.calendar-date-summary span{display:block;font-size:.75rem;line-height:1.6;color:#d4c5b2;margin-bottom:.35rem}
+.calendar-date-summary strong{display:block;font:400 clamp(.95rem,.85rem + .2vw,1.1rem)/1.5 var(--sans);color:#f2ede4}
+.calendar-navigation h4{font-weight:600;font-size:1.2rem}
+.availability-calendar th{font-size:.8125rem;font-weight:600;color:#f2ede4}
+.availability-calendar button{font-size:1rem;font-weight:600;border-color:#a59785;min-height:50px}
+.availability-calendar button:disabled{opacity:1;color:#b6a895;border-color:transparent}
+.availability-calendar button[data-availability="past"]{text-decoration:none;color:#928779}
+.availability-calendar button[data-state="range"]{background:#857360;color:#fff;border-color:#857360}
+.availability-calendar button[data-state="arrival"],.availability-calendar button[data-state="departure"]{background:#f2ede4;color:#302c26;border-color:#f2ede4;text-decoration:none}
+.availability-calendar button:is([data-state="arrival"],[data-state="departure"]):hover{background:#f2ede4;color:#302c26;border-color:#f2ede4}
+.calendar-legend{font-size:.8125rem;color:#f2ede4;gap:1rem 1.3rem;margin:0 0 1rem;padding:0;border:0}
+.calendar-legend i{width:18px;height:18px;border-radius:4px;font-style:normal;flex-shrink:0}
+.calendar-legend .legend-available{border-color:#a59785}
+.calendar-legend .legend-selected{background:#857360;border-color:#857360}
+.calendar-legend .legend-unavailable{width:18px;height:18px;font:600 .6875rem/18px var(--sans);text-align:center;color:#b6a895;text-decoration:line-through}
+.legend-unavailable:after{display:none}
+.calendar-clear{background:none;border:0;color:#f2ede4;min-height:44px;padding:.5rem 0;font-size:.8125rem;text-decoration:underline;text-underline-offset:5px;margin-top:.5rem}
+@media(max-width:900px){.availability-calendar button{min-height:46px}.calendar-legend{gap:.9rem}.calendar-legend span{gap:.4rem}}
