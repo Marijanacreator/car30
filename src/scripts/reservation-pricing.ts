@@ -81,6 +81,7 @@ export function mountPricing(root:HTMLElement){
    showQuote(quote);
   },error=>{
    quoteResult.hidden=true;
+   if(error instanceof PricingError&&error.code==='PUBLIC_QUOTE_RANGE_TOO_LARGE'){quoteStatus.textContent=sr?'Za obračun veoma dugog boravka kontaktirajte nas direktno.':'Please contact us directly for a quote for an extended stay.';quoteRetry.hidden=true;return;}
    quoteStatus.textContent=error instanceof PricingError&&error.code==='MINIMUM_STAY_2_NIGHTS'?(sr?'Za obračun izaberite najmanje dve noći.':'Select at least two nights for a quote.'):(sr?'Cena nije mogla da se obračuna. Pokušajte ponovo.':'The price could not be calculated. Please try again.');
    quoteRetry.hidden=error instanceof PricingError&&error.code==='MINIMUM_STAY_2_NIGHTS';
   });},180);

@@ -1,8 +1,9 @@
 // All price decisions remain on the Worker. No retries and no direct Sympl POST.
 export const INQUIRY_ENDPOINT='https://car30-api.marijana-zdravkovic01.workers.dev/inquiry';
-export type WorkerInquiry={arrival:string;departure:string;guests:number;name:string;email:string;phone:string;message:string;quoteToken:string;confirmPrice?:boolean};
+export type WorkerInquiry={arrival:string;departure:string;guests:number;name:string;email:string;phone:string;message:string;quoteToken:string;confirmPrice?:boolean;locale?:'sr'|'en';turnstileToken?:string};
 export type WorkerResult={kind:'accepted'|'confirmation'|'not_sent'|'uncertain';code:string;data:Record<string,any>};
-export async function sendWorkerInquiry(payload:WorkerInquiry,transport:typeof fetch=fetch,timeout=60000):Promise<WorkerResult>{
+export const INQUIRY_TIMEOUT_MS=90000;
+export async function sendWorkerInquiry(payload:WorkerInquiry,transport:typeof fetch=fetch,timeout=INQUIRY_TIMEOUT_MS):Promise<WorkerResult>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
   const response=await transport(INQUIRY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),credentials:'omit',redirect:'error',signal:controller.signal});

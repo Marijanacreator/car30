@@ -7,7 +7,12 @@
     "dev": "node scripts/astro.mjs dev --host 127.0.0.1",
     "build": "node scripts/astro.mjs build",
     "preview": "node scripts/astro.mjs preview --host 127.0.0.1",
-    "test": "node scripts/check.mjs && node --experimental-strip-types scripts/check-reservation.mjs && node --experimental-strip-types scripts/check-sympl.mjs && node --experimental-strip-types scripts/check-availability.mjs && node --experimental-strip-types scripts/check-pricing-client.mjs && node scripts/check-worker-calendar.mjs && node --experimental-strip-types scripts/check-worker-form.mjs"
+    "test": "node scripts/check.mjs && node --experimental-strip-types scripts/check-reservation.mjs && node --experimental-strip-types scripts/check-sympl.mjs && node --experimental-strip-types scripts/check-availability.mjs && node --experimental-strip-types scripts/check-pricing-client.mjs && node scripts/check-worker-calendar.mjs && node --experimental-strip-types scripts/check-worker-form.mjs",
+    "test:worker-v8": "node --check worker/car30-api-v8.mjs && node scripts/check-worker-inquiry.mjs --v8 && node scripts/check-worker-email.mjs",
+    "test:worker-v8.1": "node --check worker/car30-api-v8.1.mjs && node scripts/check-worker-inquiry.mjs --v8.1 && node scripts/check-worker-email.mjs --v8.1",
+    "test:worker-v8.2": "node --check worker/car30-api-v8.2.mjs && node scripts/check-worker-inquiry.mjs --v8.2 && node scripts/check-worker-email.mjs --v8.2 && node --experimental-strip-types scripts/check-worker-guest-email.mjs",
+    "test:worker-v8.3": "node --check worker/car30-api-v8.3.mjs && node scripts/check-worker-inquiry.mjs --v8.3 && node scripts/check-worker-email.mjs --v8.3 && node --experimental-strip-types scripts/check-worker-guest-email.mjs --v8.3 && node scripts/check-worker-security.mjs && node --experimental-strip-types scripts/check-turnstile-client.mjs",
+    "test:worker-v8.3.1": "node --check worker/car30-api-v8.3.1.mjs && node scripts/check-worker-inquiry.mjs --v8.3.1 && node scripts/check-worker-email.mjs --v8.3.1 && node --experimental-strip-types scripts/check-worker-guest-email.mjs --v8.3.1 && node scripts/check-worker-security.mjs --v8.3.1 && node scripts/check-siteverify-diagnostics.mjs && node --experimental-strip-types scripts/check-turnstile-client.mjs"
   },
   "dependencies": {
     "astro": "^5.16.0",

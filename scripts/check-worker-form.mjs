@@ -30,7 +30,7 @@ class Node {
 }
 function dom(locale){
  const root=new Node(),nodes=new Map();root.dataset={locale,symplLocal:'true'};
- const selectors=['data-calendar-body','data-calendar-month','data-calendar-prev','data-calendar-next','data-calendar-selection','data-arrival','data-departure','data-inquiry-feedback','data-clear-dates','data-pricing-status','data-retry-prices','data-quote-status','data-retry-quote','data-quote-result','data-calendar-quote-summary','data-calendar-quote-total','data-price-adjustment-row','data-price-subtotal-row','data-confirm-price','data-price-confirmation','data-refresh-availability'];
+ const selectors=['data-calendar-body','data-calendar-month','data-calendar-prev','data-calendar-next','data-calendar-selection','data-arrival','data-departure','data-inquiry-feedback','data-clear-dates','data-pricing-status','data-retry-prices','data-quote-status','data-retry-quote','data-quote-result','data-calendar-quote-summary','data-calendar-quote-total','data-price-adjustment-row','data-price-subtotal-row','data-confirm-price','data-price-confirmation','data-refresh-availability','data-turnstile-widget','data-turnstile-status','data-turnstile-retry'];
  for(const key of selectors)nodes.set(`[${key}]`,new Node(key==='data-calendar-body'?'tbody':'div'));
  for(const key of ['nights','subtotal','total','adjustment-label','adjustment','minimum'])nodes.set(`[data-price-${key}]`,new Node());
  for(const key of ['guests','guest-name','guest-email','guest-phone','guest-message'])nodes.set('#'+key,new Node(key==='guests'?'select':'input'));
@@ -44,7 +44,9 @@ function dom(locale){
 }
 const bundled=await build({entryPoints:['src/scripts/reservation.ts'],bundle:true,write:false,format:'esm',platform:'browser',define:{'import.meta.env.DEV':'true'}});
 const {mountReservation}=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'));
-const originalFetch=globalThis.fetch,originalDocument=globalThis.document;
+const originalFetch=globalThis.fetch,originalDocument=globalThis.document,originalTurnstile=globalThis.turnstile;
+let widgetCount=0,tokenCount=0;const widgets=new Map();
+globalThis.turnstile={render(node,options){const id=String(++widgetCount);widgets.set(id,options);queueMicrotask(()=>options.callback('mock-turnstile-'+(++tokenCount)));return id;},reset(id){queueMicrotask(()=>widgets.get(id)?.callback('mock-turnstile-'+(++tokenCount)));},remove(id){widgets.delete(id);}};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const quote=(a,d,g,total=150)=>({arrival:a,departure:d,guests:g,nights:(Date.parse(d)-Date.parse(a))/86400000,currency:'EUR',subtotal:total,subtotalCents:total*100,total,totalCents:total*100,adjustment:{kind:'none',percent:0,amount:0,amountCents:0},policy:{minimumNights:2}});
 let scenario='changed',postCalls=[],hold;
@@ -57,6 +59,7 @@ globalThis.fetch=async(url,options={})=>{
   if(scenario==='unavailable')return Response.json({ok:false,code:'STAY_UNAVAILABLE',outcome:'not_sent'},{status:409});
   if(scenario==='invalid')return Response.json({ok:false,code:'INVALID_PHONE',outcome:'not_sent'},{status:422});
   if(scenario==='service')return Response.json({ok:false,code:'RATES_UNAVAILABLE',outcome:'not_sent'},{status:503});
+  if(scenario.startsWith('TURNSTILE_'))return Response.json({ok:false,code:scenario,outcome:'not_sent'},{status:['TURNSTILE_UNAVAILABLE','TURNSTILE_NOT_CONFIGURED'].includes(scenario)?503:403});
   if(['changed','expired'].includes(scenario))return Response.json({ok:false,code:scenario==='changed'?'PRICE_CHANGED':'QUOTE_EXPIRED',outcome:'not_sent',requiresConfirmation:true,quote:quote(payload.arrival,payload.departure,2,180),quoteToken:'signed-confirmation'},{status:409});
   return Response.json({ok:true,code:'INQUIRY_ACCEPTED',outcome:'accepted'},{status:201});
  }
@@ -74,13 +77,15 @@ try{
  for(const locale of ['sr','en']){
   for(const mode of ['changed','expired']){
    scenario=mode;postCalls=[];const ui=await ready(locale);await ui.form.emit('submit');
-   assert.equal(postCalls.length,1);assert.equal(postCalls[0].quoteToken,'signed-display');assert.equal(postCalls[0].confirmPrice,undefined);
+   assert.equal(postCalls.length,1);assert.equal(postCalls[0].quoteToken,'signed-display');assert.equal(postCalls[0].confirmPrice,undefined);assert.equal(postCalls[0].locale,locale);
+   assert.ok(postCalls[0].turnstileToken.startsWith('mock-turnstile-'));
    assert.equal(ui.nodes.get('[data-price-confirmation]').hidden,false);assert.ok(ui.nodes.get('[data-price-total]').textContent.includes('180'));
    assert.equal(ui.nodes.get('[data-calendar-quote-total]').textContent,ui.nodes.get('[data-price-total]').textContent);
    assert.equal(ui.nodes.get('#guest-message').value,payload.message);
    await ui.form.emit('submit');assert.equal(postCalls.length,1,'unchecked confirmation never sends');
    ui.nodes.get('[data-confirm-price]').checked=true;scenario='accepted';await ui.form.emit('submit');
-   assert.equal(postCalls.length,2);assert.equal(postCalls[1].quoteToken,'signed-confirmation');assert.equal(postCalls[1].confirmPrice,true);
+   assert.equal(postCalls.length,2);assert.equal(postCalls[1].quoteToken,'signed-confirmation');assert.equal(postCalls[1].confirmPrice,true);assert.equal(postCalls[1].locale,locale);
+   assert.notEqual(postCalls[1].turnstileToken,postCalls[0].turnstileToken,'price confirmation requires a fresh security token');
    assert.ok(ui.nodes.get('[data-inquiry-feedback]').textContent.includes(locale==='sr'?'još nije potvrđena':'not yet confirmed'));
    await sleep(210);await ui.form.emit('submit');assert.equal(postCalls.length,2,'accepted duplicate prevented');
   }
@@ -90,9 +95,18 @@ try{
   changedUI.nodes.get('[data-departure]').value='2030-03-05';await changedUI.nodes.get('[data-departure]').emit('change');assert.equal(changedUI.nodes.get('[data-price-confirmation]').hidden,true);assert.equal(changedUI.nodes.get('[data-confirm-price]').checked,false);await sleep(210);
   scenario='accepted';await changedUI.form.emit('submit');assert.equal(postCalls[1].departure,'2030-03-05');assert.equal(postCalls[1].confirmPrice,undefined);
   for(const mode of ['unavailable','invalid','service']){scenario=mode;postCalls=[];const ui=await ready(locale);await ui.form.emit('submit');assert.equal(postCalls.length,1);assert.equal(ui.nodes.get('[data-inquiry-feedback]').hidden,false);assert.equal(ui.nodes.get('#guest-name').value,payload.name);}
+  for(const code of ['TURNSTILE_UNAVAILABLE','TURNSTILE_NOT_CONFIGURED','TURNSTILE_EXPIRED_OR_DUPLICATE','TURNSTILE_REJECTED','TURNSTILE_HOSTNAME_MISMATCH']){
+   scenario=code;postCalls=[];const ui=await ready(locale);await ui.form.emit('submit');assert.equal(postCalls.length,1);assert.equal(ui.submit.disabled,false);assert.equal(ui.nodes.get('#guest-name').value,payload.name);
+   const text=ui.nodes.get('[data-inquiry-feedback]').textContent;
+   if(['TURNSTILE_UNAVAILABLE','TURNSTILE_NOT_CONFIGURED'].includes(code)){assert.ok(text.includes(locale==='sr'?'trenutno nije dostupan':'currently unavailable'));assert.ok(!/istekla|expired/.test(text));}
+   else if(code==='TURNSTILE_EXPIRED_OR_DUPLICATE')assert.ok(text.includes(locale==='sr'?'istekla':'expired'));
+   else assert.ok(text.includes(locale==='sr'?'nije prihvaćena':'not accepted'));
+   await sleep(5);assert.equal(postCalls.length,1,'known security failure never retries POST automatically');
+  }
+  scenario='accepted';postCalls=[];const securityUI=await ready(locale);const options=[...widgets.values()].at(-1);options['expired-callback']();await securityUI.form.emit('submit');assert.equal(postCalls.length,0,'expired browser token blocks sending');await securityUI.nodes.get('[data-turnstile-retry]').emit('click');await Promise.resolve();await securityUI.form.emit('submit');assert.equal(postCalls.length,1);
  }
  const productionBundle=await build({entryPoints:['src/scripts/reservation.ts'],bundle:true,write:false,format:'esm',platform:'browser',define:{'import.meta.env.DEV':'false'}});
  const production=await import('data:text/javascript;base64,'+Buffer.from(productionBundle.outputFiles[0].text).toString('base64'));
  postCalls=[];const productionUI=dom('sr');production.mountReservation(productionUI.root);await sleep(20);productionUI.nodes.get('[data-arrival]').value=payload.arrival;productionUI.nodes.get('[data-departure]').value=payload.departure;await productionUI.nodes.get('[data-departure]').emit('change');await sleep(210);await productionUI.form.emit('submit');assert.equal(postCalls.length,0,'production sending safeguard remains enabled');
-}finally{globalThis.fetch=originalFetch;globalThis.document=originalDocument;}
+}finally{globalThis.fetch=originalFetch;globalThis.document=originalDocument;globalThis.turnstile=originalTurnstile;}
 console.log('PASS: Worker transport and actual SR/EN form controller: tokens, changed/expired quotes, explicit confirmation, shared totals, preserved fields, duplicate click, accepted duplicate, unknown-outcome lock and busy/invalid/offline states. All requests mocked.');

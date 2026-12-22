@@ -8,7 +8,7 @@ const textFiles=list.filter(f=>/\.(html|js|css|json|xml|txt)$/.test(f));
 let bundle='';
 for(const file of textFiles){
  const text=await readFile(file,'utf8');
- for(const term of ['/__pricing','SYMPL_API_KEY','DIAGNOSTIC_PASSWORD','capi.tokeet.com','car30-pricing-development','synthetic-private-api-key'])assert(!text.includes(term),`${file}: forbidden development/server marker ${term}`);
+ for(const term of ['/__pricing','SYMPL_API_KEY','TURNSTILE_SECRET_KEY','DIAGNOSTIC_PASSWORD','RESEND_API_KEY','EMAIL_TO','GUEST_EMAIL_TEST_TO','GUEST_EMAIL_VERIFIED_DOMAIN','capi.tokeet.com','car30-pricing-development','synthetic-private-api-key'])assert(!text.includes(term),`${file}: forbidden development/server marker ${term}`);
  assert(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text),`${file}: private key`);
  if(file.endsWith('.js'))bundle+=text;
 }

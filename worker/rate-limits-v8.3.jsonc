@@ -1,0 +1,10 @@
+// Merge this property into the existing Wrangler configuration; do not replace
+// existing variables, bindings, routes or secrets. Not an automatic deployment.
+// Confirm these namespace IDs are unused in this Cloudflare account first.
+{
+  "ratelimits": [
+    { "name": "INQUIRY_RATE_LIMITER", "namespace_id": "8301", "simple": { "limit": 5, "period": 60 } },
+    { "name": "INQUIRY_LOCATION_LIMITER", "namespace_id": "8302", "simple": { "limit": 30, "period": 60 } },
+    { "name": "PUBLIC_GET_RATE_LIMITER", "namespace_id": "8303", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

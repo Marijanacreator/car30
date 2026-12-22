@@ -4,3 +4,16 @@ dist/
 .env*
 contact-sheet.jpg
 test-results/
+.dev.vars*
+.wrangler/
+*.har
+*.log
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+# Keep environment files and private provider exports outside this repository.
+*.private.json
+*.secrets.json

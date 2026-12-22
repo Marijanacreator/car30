@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import worker, {inquiryBusyRanges} from '../worker/car30-api-v7.1.mjs';
+import {securityEnv,securityHeaders,securityToken,turnstileSuccess} from './worker-security-fixture.mjs';
+const testingV832=process.argv.includes('--v8.3.2'),testingV831=process.argv.includes('--v8.3.1')||testingV832,testingV83=process.argv.includes('--v8.3')||testingV831,testingV82=process.argv.includes('--v8.2'),testingV81=process.argv.includes('--v8.1'),testingV8=process.argv.includes('--v8')||testingV81||testingV82||testingV83;
+const {default:worker,inquiryBusyRanges}=await import(testingV832?'../worker/car30-api-v8.3.2.mjs':testingV831?'../worker/car30-api-v8.3.1.mjs':testingV83?'../worker/car30-api-v8.3.mjs':testingV82?'../worker/car30-api-v8.2.mjs':testingV81?'../worker/car30-api-v8.1.mjs':testingV8?'../worker/car30-api-v8.mjs':'../worker/car30-api-v7.1.mjs');
 import previous from '../worker/car30-api.mjs';
 
 // Every fetch is replaced. These tests cannot reach Sympl or create inquiries.
 const originalFetch=globalThis.fetch, originalLog=console.log, originalNow=Date.now;
-const env={SYMPL_API_KEY:'synthetic-api-secret',INQUIRY_CONFIRMATION_SECRET:'synthetic-signing-secret-32-characters-only',SEASON_END_MODE:'inclusive',INQUIRY_SUBMISSION_ENABLED:'true'};
+const env={SYMPL_API_KEY:'synthetic-api-secret',INQUIRY_CONFIRMATION_SECRET:'synthetic-signing-secret-32-characters-only',SEASON_END_MODE:'inclusive',INQUIRY_SUBMISSION_ENABLED:'true',...(testingV83?securityEnv:{})};
 const origin='https://marijanacreator.github.io';
 const fixture=()=>({data:{base:{nightly:50,minimum:1},other:[{type:'standard',category:'default',start:'2030-01-01',end:'2030-01-12',nightly:90},{type:'standard',category:'default',start:'2030-01-13',end:'2030-02-28',nightly:70}],promotion:[]}});
 const calendar=(events='')=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${events}END:VCALENDAR`;
@@ -15,6 +17,7 @@ console.log=(...args)=>logs.push(args.join(' '));
 globalThis.fetch=async(url,options={})=>{
  const address=new URL(url),method=options.method||'GET';calls.push({url:String(url),...options,method});
  assert.equal(options.redirect,'manual');
+ if(address.hostname==='challenges.cloudflare.com'){assert.ok(testingV83);return turnstileSuccess();}
  if(address.hostname==='capi.tokeet.com'){
   assert.equal(method,'GET');assert.equal(options.headers.Authorization,env.SYMPL_API_KEY);
   if(rates instanceof Error)throw rates;
@@ -34,16 +37,16 @@ globalThis.fetch=async(url,options={})=>{
  }
  return new Response(postMode===200?'Done.':'private provider response',{status:postMode});
 };
-const posts=()=>calls.filter(c=>c.method==='POST');
+const posts=()=>calls.filter(c=>c.method==='POST'&&new URL(c.url).hostname==='api.tokeet.com');
 async function invoke(path,options={},configuration=env,implementation=worker){
- const response=await implementation.fetch(new Request('https://worker.example'+path,{headers:{Origin:origin,...options.headers},...options}),configuration);
+ const response=await implementation.fetch(new Request('https://worker.example'+path,{...options,headers:{Origin:origin,...(testingV83?securityHeaders:{}),...options.headers}}),configuration);
  return {status:response.status,headers:response.headers,body:response.status===204?null:await response.json()};
 }
 async function quote(arrival='2030-03-01',departure='2030-03-04',guests=2){
  const result=await invoke(`/quote?arrival=${arrival}&departure=${departure}&guests=${guests}`);assert.equal(result.status,200);return result.body;
 }
 async function input(arrival='2030-03-01',departure='2030-03-04',guests=2){
- const q=await quote(arrival,departure,guests);return {arrival,departure,guests,name:'Sintetički Gost',email:'synthetic@example.invalid',phone:'+381 60 0000000',message:'Originalna poruka\nČćšžđ',quoteToken:q.quoteToken};
+ const q=await quote(arrival,departure,guests);return {arrival,departure,guests,name:'Sintetički Gost',email:'synthetic@example.invalid',phone:'+381 60 0000000',message:'Originalna poruka\nČćšžđ',quoteToken:q.quoteToken,...(testingV83?securityToken:{})};
 }
 const submit=(body,configuration=env,headers={})=>invoke('/inquiry',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body)},configuration);
 async function test(name,fn){reset();await fn();passed++;originalLog('PASS '+name);}
@@ -51,11 +54,11 @@ try{
  await test('accepted inquiry: fresh rates, then availability, then exactly one POST',async()=>{
   const body=await input();calls=[];const result=await submit(body);
   assert.equal(result.status,201);assert.equal(result.body.code,'INQUIRY_ACCEPTED');assert.equal(result.body.bookingConfirmed,false);
-  assert.equal(result.body.automaticRetryAllowed,false);assert.deepEqual(calls.map(c=>new URL(c.url).hostname),['capi.tokeet.com','api.sympl.cm','api.tokeet.com']);
+  assert.equal(result.body.automaticRetryAllowed,false);assert.deepEqual(calls.map(c=>new URL(c.url).hostname),[...(testingV83?['challenges.cloudflare.com']:[]),'capi.tokeet.com','api.sympl.cm','api.tokeet.com']);
   const payload=JSON.parse(posts()[0].body);assert.equal(payload.name,body.name);assert.equal(payload.num_adults,2);assert.equal(payload.num_child,0);
   assert.equal(payload.guest_arrive,Date.parse('2030-03-01T12:00:00Z')/1000);
   assert.match(payload.message_txt,/Primalac: Dragan/);assert.match(payload.message_txt,/Međuzbir:/);assert.match(payload.message_txt,/UKUPNO:/);
-  assert.equal(result.body.version,'inquiry-validation-v7.1');
+  assert.equal(result.body.version,testingV832?'inquiry-security-v8.3.2':testingV831?'inquiry-security-v8.3.1':testingV83?'inquiry-security-v8.3':testingV82?'inquiry-email-v8.2':testingV81?'inquiry-email-v8.1':testingV8?'inquiry-email-v8':'inquiry-validation-v7.1');
   assert.deepEqual([...payload.message_txt.matchAll(/^=== (.+) ===$/gm)].map(match=>match[1]),['PODACI O GOSTU','DETALJI BORAVKA','OBRAČUN CENE','PORUKA GOSTA']);
   assert.ok(payload.message_txt.includes(`Gost: ${body.name} | Email: ${body.email} | Telefon: ${body.phone}`));
   assert.match(payload.message_txt,/Dolazak: .* \| Odlazak: .* \| Broj gostiju: 2 \| Broj noćenja: 3/);

@@ -62,6 +62,7 @@ const cells=Array.from({length:Math.ceil((offset+days)/7)*7},(_,i)=>i-offset+1);
    <div class="inquiry-contact-row"><label for="guest-email">{labels.email}<input id="guest-email" type="email" autocomplete="email" maxlength="180" required/></label><label for="guest-phone">{labels.phone}<input id="guest-phone" type="tel" autocomplete="tel" maxlength="40" required/></label></div>
    <label for="guest-message">{labels.message} <span>({labels.optional})</span><textarea id="guest-message" rows="3" maxlength="2000"></textarea></label>
    <div data-price-confirmation hidden><label><input type="checkbox" data-confirm-price/> {sr?'Pregledao/la sam novi obračun i potvrđujem prikazanu cenu.':'I have reviewed the updated quote and confirm the displayed price.'}</label></div>
+   <div class="inquiry-security" aria-label={sr?'Bezbednosna provera':'Security check'}><div data-turnstile-widget></div><p data-turnstile-status role="status">{sr?'Učitavanje bezbednosne provere…':'Loading security check…'}</p><button type="button" class="pricing-retry" data-turnstile-retry hidden>{sr?'Ponovite proveru':'Retry security check'}</button></div>
    <button class="inquiry-submit" type="submit" disabled>{labels.submit}</button>
    <p id="inquiry-feedback" class="inquiry-feedback" data-inquiry-feedback role="status" hidden></p>
   </form>

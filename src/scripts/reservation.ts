@@ -3,6 +3,7 @@ import {addDays,dateKey,fromKey,validStay,turnoverDates,chooseStayDate} from './
 import {sendWorkerInquiry} from './worker-inquiry';
 import {mountPricing,checkedQuote} from './reservation-pricing';
 import type {Quote} from './reservation-pricing';
+import {mountTurnstile} from './turnstile';
 
 const mounted=new WeakSet<HTMLElement>();
 export function mountReservation(root:HTMLElement){
@@ -34,6 +35,7 @@ export function mountReservation(root:HTMLElement){
  const feedback=root.querySelector<HTMLElement>('[data-inquiry-feedback]')!;
  const clearDates=root.querySelector<HTMLButtonElement>('[data-clear-dates]')!;
  const pricing=mountPricing(root);
+ const turnstile=mountTurnstile(root);
  const shortDate=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'});
  const fullDate=new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric'});
  const invalid=sr?'Izaberite dostupne datume.':'Select available dates.';
@@ -164,7 +166,9 @@ export function mountReservation(root:HTMLElement){
   const guests=Number(root.querySelector<HTMLSelectElement>('#guests')!.value);
   if(!displayed?.quoteToken||displayed.arrival!==arrival.value||displayed.departure!==departure.value||displayed.guests!==guests){note(sr?'Sačekajte važeći obračun cene ili ponovite obračun pre slanja.':'Wait for a valid quote or retry the calculation before sending.');return;}
   if(confirmation&&!confirmPrice.checked){note(sr?'Pregledajte novi obračun i potvrdite cenu pre slanja upita.':'Review the updated quote and confirm the price before sending your inquiry.');confirmPrice.focus();return;}
-  const payload={arrival:arrival.value,departure:departure.value,guests,name:root.querySelector<HTMLInputElement>('#guest-name')!.value,email:root.querySelector<HTMLInputElement>('#guest-email')!.value,phone:root.querySelector<HTMLInputElement>('#guest-phone')!.value,message:root.querySelector<HTMLTextAreaElement>('#guest-message')!.value,quoteToken:displayed.quoteToken,...(confirmation?{confirmPrice:true}:{})};
+  const turnstileToken=turnstile.getToken();
+  if(symplLocal&&!turnstileToken){note(sr?'Sačekajte ili ponovite bezbednosnu proveru pre slanja.':'Wait for or retry the security check before sending.');return;}
+  const payload={arrival:arrival.value,departure:departure.value,guests,locale:sr?'sr' as const:'en' as const,name:root.querySelector<HTMLInputElement>('#guest-name')!.value,email:root.querySelector<HTMLInputElement>('#guest-email')!.value,phone:root.querySelector<HTMLInputElement>('#guest-phone')!.value,message:root.querySelector<HTMLTextAreaElement>('#guest-message')!.value,quoteToken:displayed.quoteToken,turnstileToken,...(confirmation?{confirmPrice:true}:{})};
   const fingerprint=JSON.stringify([payload.arrival,payload.departure,payload.guests,payload.name,payload.email,payload.phone,payload.message]);
   if(fingerprint===lastAccepted){note(sr?'Ovaj upit je već poslat.':'This inquiry has already been sent.');return;}
   pending=true;submit.disabled=true;submit.textContent=sr?'Provera dostupnosti…':'Checking availability…';form.setAttribute('aria-busy','true');
@@ -178,7 +182,9 @@ export function mountReservation(root:HTMLElement){
    }
    if(!symplLocal){note(sr?'Upit je spreman za pregled. Podaci nisu poslati i rezervacija nije kreirana.':'Your inquiry is ready to preview. No data was sent and no reservation was created.');return;}
    submit.textContent=sr?'Slanje upita…':'Sending inquiry…';note(sr?'Vaš upit se šalje.':'Your inquiry is being sent.');
+   turnstile.consume();
    const result=await sendWorkerInquiry(payload);
+   if(result.kind!=='uncertain')turnstile.reset();
    feedback.dataset.result=result.kind;
    if(result.kind==='accepted'){
     lastAccepted=fingerprint;
@@ -196,7 +202,12 @@ export function mountReservation(root:HTMLElement){
     uncertain=true;note(sr?'Nije moguće potvrditi da li je upit primljen. Slanje je zaustavljeno da se upit ne bi duplirao. Proverite sa domaćinom pre novog pokušaja.':'We could not confirm whether your inquiry was received. Sending is paused to avoid duplicates. Please check with the host before trying again.');
    }else{
     const code=result.code;
-    if(code==='STAY_UNAVAILABLE'){clearConfirmation();note(sr?'Izabrani termin više nije dostupan. Izaberite drugi period. Upit nije poslat.':'Your selected dates are no longer available. Choose another stay. Your inquiry was not sent.');}
+    if(code==='TURNSTILE_UNAVAILABLE'||code==='TURNSTILE_NOT_CONFIGURED')note(sr?'Servis za bezbednosnu proveru trenutno nije dostupan. Upit nije poslat. Pokušajte kasnije ili nas kontaktirajte.':'The security verification service is currently unavailable. Your inquiry was not sent. Please try later or contact us.');
+    else if(code==='TURNSTILE_EXPIRED_OR_DUPLICATE')note(sr?'Bezbednosna provera je istekla ili je već iskorišćena. Ponovite proveru pre slanja. Upit nije poslat.':'The security check expired or was already used. Complete a new check before sending. Your inquiry was not sent.');
+    else if(code.startsWith('TURNSTILE_')||code==='INVALID_TURNSTILETOKEN')note(sr?'Bezbednosna provera nije prihvaćena. Ponovite proveru i pokušajte ponovo. Upit nije poslat.':'The security check was not accepted. Complete a new check and try again. Your inquiry was not sent.');
+    else if(code==='RATE_LIMITED')note(sr?'Previše pokušaja u kratkom periodu. Sačekajte minut pre novog pokušaja. Upit nije poslat.':'Too many attempts in a short period. Wait a minute before trying again. Your inquiry was not sent.');
+    else if(code==='INQUIRY_BODY_TIMEOUT')note(sr?'Zahtev nije u celosti primljen. Pokušajte ponovo. Upit nije poslat.':'The complete request was not received. Please try again. Your inquiry was not sent.');
+    else if(code==='STAY_UNAVAILABLE'){clearConfirmation();note(sr?'Izabrani termin više nije dostupan. Izaberite drugi period. Upit nije poslat.':'Your selected dates are no longer available. Choose another stay. Your inquiry was not sent.');}
     else if(code==='INVALID_QUOTE_TOKEN'){clearConfirmation();pricing.refresh();note(sr?'Ponovite obračun cene pre slanja. Upit nije poslat.':'Refresh the quote before sending. Your inquiry was not sent.');}
     else if(/^(INVALID_|GUESTS_|MINIMUM_|ARRIVAL_|UNKNOWN_|INQUIRY_TOO_LARGE)/.test(code))note(sr?'Proverite kontakt podatke, datume i broj gostiju. Minimalni boravak je dve noći, za najviše tri gosta. Upit nije poslat.':'Check your contact details, dates and guest count. The minimum stay is two nights, for up to three guests. Your inquiry was not sent.');
     else note(sr?'Servis trenutno nije dostupan. Upit nije poslat. Pokušajte kasnije ili nas kontaktirajte.':'The service is currently unavailable. Your inquiry was not sent. Please try later or contact us.');
